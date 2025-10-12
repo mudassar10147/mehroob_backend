@@ -1,0 +1,81 @@
+Sample category Model
+
+🗂️ Category Model Reference (Text Version)
+name → Category name (required, unique)
+slug → URL-friendly name (auto-generated or unique)
+description → Short detail about category
+Blogtext -> for detail blog category, explaining everything about this category
+parentCategory → ObjectId reference to Category (used for subcategories; null means it’s a main category)
+image → Optional banner or icon
+seoTitle → SEO-friendly title
+seoDescription → SEO meta description
+metaKeywords → Array of keywords for search optimization
+addedBy → ObjectId reference to User who created it
+isActive → Boolean flag for enabling/disabling category
+timestamps → Auto-generated createdAt and updatedAt fields
+💡 Usage Example:
+"Sheet Mask" → main category (parentCategory: null)
+"Acne Sheet Mask" → subcategory (parentCategory: ObjectId('SheetMask'))
+
+========================================
+📱 FRONTEND DEVELOPMENT GUIDE
+========================================
+
+API ENDPOINTS (to be created):
+POST   /api/categories          - Create new category (Admin only)
+GET    /api/categories          - Get all categories (with subcategories)
+GET    /api/categories/:id      - Get single category by ID
+GET    /api/categories/slug/:slug - Get category by slug
+PUT    /api/categories/:id      - Update category (Admin only)
+DELETE /api/categories/:id      - Delete category (Admin only)
+GET    /api/categories/main     - Get only main categories (parentCategory: null)
+GET    /api/categories/:id/subcategories - Get subcategories of a category
+
+REQUEST FORMAT (Create/Update):
+{
+  "name": "Sheet Masks",              // Required
+  "description": "Face sheet masks",  // Optional
+  "blogText": "Detailed blog text",   // Optional
+  "parentCategory": null,             // null for main category, ObjectId for subcategory
+  "image": "https://...",             // Optional image URL
+  "seoTitle": "Best Sheet Masks",     // Optional
+  "seoDescription": "...",            // Optional
+  "metaKeywords": ["skincare", "masks"], // Optional array
+  "isActive": true                    // Optional (default: true)
+}
+
+RESPONSE FORMAT:
+{
+  "success": true,
+  "data": {
+    "category": {
+      "_id": "...",
+      "name": "Sheet Masks",
+      "slug": "sheet-masks",         // Auto-generated
+      "description": "...",
+      "blogText": "...",
+      "parentCategory": null,
+      "image": "...",
+      "seoTitle": "...",
+      "seoDescription": "...",
+      "metaKeywords": [...],
+      "addedBy": "...",              // Auto-filled from logged-in user
+      "isActive": true,
+      "createdAt": "...",
+      "updatedAt": "...",
+      "isMainCategory": true,        // Virtual field
+      "subcategories": [...]         // Virtual - populated subcategories
+    }
+  }
+}
+
+AUTHENTICATION:
+- All write operations (POST, PUT, DELETE) require Admin authentication
+- Include JWT token in Authorization header: "Bearer <token>"
+- GET requests are public
+
+NOTES FOR FRONTEND:
+- slug is auto-generated from name, don't send it
+- addedBy is auto-filled from logged-in user
+- For subcategories, send parentCategory ObjectId
+- isMainCategory is a virtual field (read-only)

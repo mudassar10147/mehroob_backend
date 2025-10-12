@@ -1,0 +1,78 @@
+
+🗂️ Category Model (Reference Format)
+name → (String, required, unique, trimmed)
+The display name of the category. Example: “Sheet Masks”, “Toners”.
+slug → (String, unique, lowercase)
+A URL-friendly identifier, usually generated from the name. Example: “sheet-masks”.
+description → (String)
+Short detail or summary about what the category covers.
+Blog -> Sub categorry blog text for details about sub category
+parentCategory → (ObjectId → Category, default: null)
+References another category as the parent.
+null → means this is a main/root category.
+Has a value → means this is a subcategory.
+image → (String)
+Optional banner or icon representing the category visually.
+seoTitle → (String)
+Title for search engine optimization (used in <title> tag).
+seoDescription → (String)
+Meta description for search engine previews.
+metaKeywords → (Array of Strings)
+Keywords related to the category for SEO use.
+addedBy → (ObjectId → User)
+References the user who created or last modified the category.
+isActive → (Boolean, default: true)
+Indicates whether the category is visible/active on the website.
+timestamps → (Auto-generated)
+Includes createdAt and updatedAt fields automatically.
+
+========================================
+📱 FRONTEND DEVELOPMENT GUIDE
+========================================
+
+CREATING A SUBCATEGORY:
+Subcategories use the same Category model with parentCategory field set.
+
+REQUEST FORMAT (Create Subcategory):
+{
+  "name": "Acne Sheet Mask",
+  "description": "Sheet masks for acne-prone skin",
+  "blogText": "Detailed subcategory blog",
+  "parentCategory": "65f123abc...",  // ObjectId of parent category (REQUIRED for subcategory)
+  "image": "https://...",
+  "seoTitle": "Best Acne Sheet Masks",
+  "seoDescription": "...",
+  "metaKeywords": ["acne", "sheet-mask"],
+  "isActive": true
+}
+
+RESPONSE FORMAT:
+{
+  "success": true,
+  "data": {
+    "category": {
+      "_id": "...",
+      "name": "Acne Sheet Mask",
+      "slug": "acne-sheet-mask",
+      "parentCategory": {            // Populated parent info
+        "_id": "...",
+        "name": "Sheet Masks",
+        "slug": "sheet-masks"
+      },
+      "isMainCategory": false,       // Virtual field
+      ...
+    }
+  }
+}
+
+FRONTEND WORKFLOW:
+1. Fetch main categories: GET /api/categories/main
+2. User selects parent category from dropdown
+3. Fill subcategory form with parentCategory ID
+4. POST to /api/categories with parentCategory field
+5. Display subcategories under their parents in UI
+
+NOTES:
+- Main category: parentCategory = null
+- Subcategory: parentCategory = ObjectId (required)
+- Can have multiple levels of subcategories

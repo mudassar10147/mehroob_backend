@@ -1,0 +1,183 @@
+To make your backend (and future admin panel) scalable and aligned with eCommerce best practices (like Shopify, WooCommerce, and modern headless commerce APIs), here’s a complete and well-structured Product Schema field list — divided by category for clarity 👇
+🧱 Core Product Fields
+Field	Type	Purpose
+name	String	Product name (used in display, URLs, SEO)
+slug	String	URL-friendly version of the name (sheet-mask-hyaluronic)
+sku	String	Stock Keeping Unit (unique product code)
+brand	String or ObjectId	Brand name (e.g., "Mehroob", "Mediheal", "Bioaqua")
+category	ObjectId / String	Category reference (e.g., “Sheet Mask”, “Cleanser”)
+type	String	Optional — e.g., “hydrating”, “brightening”, “anti-aging”, <Sheet Mask will have multiple types, if other category is selected it will have different types>
+🖼️ Media
+Field	Type	Purpose
+images	[String]	Array of image URLs (primary + gallery)
+thumbnail	String	Primary/featured image
+video	String	Optional — product demo video URL
+🧾 Descriptions & Details
+Field	Type	Purpose
+shortDescription	String	One-liner for product cards max 30 char
+description	String	Medium-length for product details (max 100 words)
+longDescription	String	Full HTML/Markdown text (for SEO & blogs) (max 500 words)
+ingredients	[String] Optional	For skincare/cosmetics (optional)
+howToUse	String	Optional — usage instructions
+skinType	[String] Optional	e.g., ["Oily", "Dry", "Sensitive"]
+benefits	[String] Optional	Key benefits like “Hydrating”, “Brightening”
+countryOfOrigin	String	Country where it’s made
+💰 Pricing & Stock
+Field	Type	Purpose
+price	Number	Base price
+discountPrice	Number	Optional discounted price (if % is given calculate price automatically)
+discountPercent	Number	For showing "% off" badges (if discount price is given calvulate % automatically)
+currency	String	e.g., “PKR” only
+stock	Number	Number of units available (Required)
+inStock	Boolean	Automatically derived (stock > 0) Set automatically
+sold	Number	For analytics (optional) if Stock == 0
+⭐ Reviews & Ratings
+Field	Type	Purpose
+averageRating	Number	e.g., 4.5
+totalReviews	Number	Total number of reviews
+reviews	[ObjectId]	Reference to reviews collection
+🌐 SEO & Metadata
+Field	Type	Purpose
+seoTitle	String	SEO meta title (30-150 characters)
+seoDescription	String	SEO meta description (50-1000 characters)
+metaKeywords	[String]	Optional keywords
+🏷️ Tags & Filters
+Field	Type	Purpose
+tags	[String]	For searching/filtering
+isFeatured	Boolean	For homepage sections
+isNewArrival	Boolean	For “New” badge (Set Automatically based on the 2 Months of Added date)
+isBestSeller	Boolean	For “Popular” badge (Set Automatically based on the top 4 Number of sold units)
+🧩 Relations (for scalability)
+Field	Type	Purpose
+createdBy	ObjectId	Admin or user who added it (Get info From logged in user)
+brandId	ObjectId	Reference to brand model (Added By user First Brand is Created then The ID will be added)
+categoryId	ObjectId	Reference to category model (First Category is Created Then user will add it)
+🕓 System Fields
+Field	Type	Purpose
+isActive	Boolean	To soft-delete or hide products
+createdAt	Date	Auto timestamp
+updatedAt	Date	Auto timestamp
+
+========================================
+📱 FRONTEND DEVELOPMENT GUIDE
+========================================
+
+API ENDPOINTS (to be created):
+POST   /api/products            - Create product (Admin only)
+GET    /api/products            - Get all products (with filters, pagination, sorting)
+GET    /api/products/:id        - Get single product by ID
+GET    /api/products/slug/:slug - Get product by slug
+PUT    /api/products/:id        - Update product (Admin only)
+DELETE /api/products/:id        - Delete product (Admin only)
+GET    /api/products/featured   - Get featured products
+GET    /api/products/new        - Get new arrivals
+GET    /api/products/bestsellers - Get best sellers
+GET    /api/products/brand/:brandId - Get products by brand
+GET    /api/products/category/:categoryId - Get products by category
+
+REQUEST FORMAT (Create/Update):
+{
+  "name": "Hyaluronic Acid Sheet Mask",           // Required
+  "sku": "HSM-001",                                // Required, unique
+  "brandId": "65f123...",                          // Required (ObjectId)
+  "categoryId": "65f456...",                       // Required (ObjectId)
+  "type": "Hydrating",                             // Optional
+  
+  "images": ["https://...", "https://..."],        // Array of URLs
+  "thumbnail": "https://.../main.jpg",             // Main image
+  "video": "https://.../demo.mp4",                 // Optional
+  
+  "shortDescription": "Hydrating sheet mask",      // Max 30 chars
+  "description": "Medium description...",          // Max 100 words
+  "longDescription": "Full detailed description...", // Max 500 words
+  "ingredients": ["Hyaluronic Acid", "Glycerin"],  // Array
+  "howToUse": "Apply for 15-20 minutes",
+  "skinType": ["Dry", "Normal"],                   // Array from enum
+  "benefits": ["Hydrating", "Plumping"],           // Array
+  "countryOfOrigin": "South Korea",
+  
+  "price": 500,                                    // Required
+  "discountPrice": 400,                            // Optional (auto-calc if % given)
+  "discountPercent": 20,                           // Optional (auto-calc if price given)
+  "stock": 100,                                    // Required
+  
+  "seoTitle": "Best Hyaluronic Sheet Mask",        // 30-60 chars
+  "seoDescription": "Premium Korean sheet mask",   // 50-160 chars
+  "metaKeywords": ["sheet mask", "hydrating"],     // Array
+  
+  "tags": ["korean", "hydrating", "bestseller"],   // Array
+  "isFeatured": true,                              // Optional
+  "isActive": true                                 // Optional
+}
+
+RESPONSE FORMAT:
+{
+  "success": true,
+  "data": {
+    "product": {
+      "_id": "...",
+      "name": "Hyaluronic Acid Sheet Mask",
+      "slug": "hyaluronic-acid-sheet-mask",      // Auto-generated
+      "sku": "HSM-001",
+      "brand": "Mediheal",                        // Auto-populated
+      "brandId": {...},                           // Populated object
+      "category": "Sheet Masks",                  // Auto-populated
+      "categoryId": {...},                        // Populated object
+      "images": [...],
+      "price": 500,
+      "discountPrice": 400,
+      "discountPercent": 20,
+      "finalPrice": 400,                          // Virtual field
+      "calculatedDiscountPercent": 20,            // Virtual field
+      "stock": 100,
+      "inStock": true,                            // Auto-set
+      "sold": 0,
+      "isNewArrival": true,                       // Auto-set (< 2 months)
+      "isBestSeller": false,                      // Auto-set (top 4 by sales)
+      "createdBy": "...",                         // Auto-filled
+      "createdAt": "...",
+      "updatedAt": "..."
+    }
+  }
+}
+
+AUTOMATIC CALCULATIONS:
+- slug: Auto-generated from name
+- discountPrice: Calculated if discountPercent is given
+- discountPercent: Calculated if discountPrice is given
+- inStock: Auto-set based on stock > 0
+- isNewArrival: Auto-set if created < 2 months ago
+- isBestSeller: Auto-updated for top 4 products by sold units
+- createdBy: Auto-filled from logged-in user
+
+AUTHENTICATION:
+- Write operations require Admin authentication
+- Include JWT token: Authorization: "Bearer <token>"
+- GET requests are public
+
+FRONTEND WORKFLOW:
+1. Fetch brands: GET /api/brands (for dropdown)
+2. Fetch categories: GET /api/categories (for dropdown)
+3. Fill product form with brandId and categoryId
+4. Upload images to storage, get URLs
+5. POST to /api/products with all data
+6. Backend auto-generates slug, calculations
+
+FILTERS & QUERY PARAMS (for GET /api/products):
+?page=1&limit=20              - Pagination
+?category=65f...              - Filter by category
+?brand=65f...                 - Filter by brand
+?minPrice=100&maxPrice=1000   - Price range
+?skinType=Dry                 - Filter by skin type
+?search=hydrating             - Search in name/description
+?sort=price&order=asc         - Sorting
+?isFeatured=true              - Only featured
+?isNewArrival=true            - Only new arrivals
+?isBestSeller=true            - Only best sellers
+
+NOTES:
+- Don't send slug, brand, category (string versions) - auto-populated
+- Send brandId and categoryId as ObjectIds
+- Images should be uploaded first, then send URLs
+- Stock validation happens on backend
+- SEO fields have min/max length validation

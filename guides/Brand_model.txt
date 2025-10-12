@@ -1,0 +1,98 @@
+Sample Brand Model
+
+const mongoose = require('mongoose');
+
+const BrandSchema = new mongoose.Schema({
+  name: { type: String, required: true, unique: true },
+  slug: { type: String, unique: true },
+  description: { type: String },
+  Blog Descriptions for all about brand
+  logo: { type: String }, // logo URL
+  bannerImage: { type: String }, // optional, for brand pages
+  website: { type: String },
+  email: { type: String },
+  phone: { type: String },
+  address: { type: String },
+  socialLinks: {
+    facebook: String,
+    instagram: String,
+    website: String,
+    etc,
+    can add many social links
+  },
+  addedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // admin who created brand
+  isActive: { type: Boolean, default: true },
+}, { timestamps: true });
+
+module.exports = mongoose.model('Brand', BrandSchema);
+
+========================================
+📱 FRONTEND DEVELOPMENT GUIDE
+========================================
+
+API ENDPOINTS (to be created):
+POST   /api/brands              - Create new brand (Admin only)
+GET    /api/brands              - Get all brands
+GET    /api/brands/:id          - Get single brand by ID
+GET    /api/brands/slug/:slug   - Get brand by slug
+PUT    /api/brands/:id          - Update brand (Admin only)
+DELETE /api/brands/:id          - Delete brand (Admin only)
+
+REQUEST FORMAT (Create/Update):
+{
+  "name": "Mediheal",                    // Required
+  "description": "Korean skincare brand", // Optional
+  "blogDescription": "Full brand story",  // Optional
+  "logo": "https://.../logo.png",        // Optional
+  "bannerImage": "https://.../banner.jpg", // Optional
+  "website": "https://mediheal.com",     // Optional
+  "email": "info@mediheal.com",          // Optional
+  "phone": "+82-123-456",                // Optional
+  "address": "Seoul, South Korea",       // Optional
+  "socialLinks": {                       // Optional object
+    "facebook": "https://facebook.com/mediheal",
+    "instagram": "https://instagram.com/mediheal",
+    "twitter": "https://twitter.com/mediheal",
+    "youtube": "https://youtube.com/mediheal",
+    "linkedin": "https://linkedin.com/company/mediheal",
+    "tiktok": "https://tiktok.com/@mediheal"
+  },
+  "isActive": true                       // Optional (default: true)
+}
+
+RESPONSE FORMAT:
+{
+  "success": true,
+  "data": {
+    "brand": {
+      "_id": "...",
+      "name": "Mediheal",
+      "slug": "mediheal",              // Auto-generated
+      "description": "...",
+      "blogDescription": "...",
+      "logo": "...",
+      "bannerImage": "...",
+      "website": "...",
+      "email": "...",
+      "phone": "...",
+      "address": "...",
+      "socialLinks": {...},
+      "addedBy": "...",                // Auto-filled
+      "isActive": true,
+      "productCount": 45,              // Virtual field
+      "createdAt": "...",
+      "updatedAt": "..."
+    }
+  }
+}
+
+AUTHENTICATION:
+- Write operations (POST, PUT, DELETE) require Admin authentication
+- Include JWT token: Authorization: "Bearer <token>"
+- GET requests are public
+
+NOTES FOR FRONTEND:
+- slug is auto-generated from name
+- addedBy is auto-filled from logged-in user
+- socialLinks is an object, can add/remove platforms
+- productCount is virtual (read-only)

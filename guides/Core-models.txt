@@ -1,0 +1,14 @@
+🧱 Core Models Overview
+#	Model	Description	Key Relationships
+1	Product	All products in the store	belongsTo → Brand, Category
+2	Brand	Each brand (Mehroob, Mediheal, etc.)	hasMany → Products
+3	Category	Product categories	hasMany → Products
+4	User	Customers and admins	hasMany → Orders, Reviews
+5	Order	Orders placed by users	belongsTo → User, Product(s)
+6	Review	Product reviews	belongsTo → User, Product
+7	Coupon / Discount	Promo codes or offers	canApplyTo → Category, Product, or Brand
+8	Wishlist	User’s saved products	belongsTo → User
+9	Cart	User’s cart session	belongsTo → User, hasMany → Products
+10	Settings / Config	Global settings like shipping rate, currency	global
+11	Banner / Slider	For homepage or campaign visuals	none (frontend use)
+12	Blog / Article (optional)	SEO + informational content	belongsTo → Category or Tag

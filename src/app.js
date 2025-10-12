@@ -16,6 +16,9 @@ const userRoutes = require('./routes/users');
 const adminRoutes = require('./routes/admin');
 const blogRoutes = require('./routes/blog');
 const newsletterRoutes = require('./routes/newsletter');
+const brandRoutes = require('./routes/brand');
+const categoryRoutes = require('./routes/category');
+const productRoutes = require('./routes/product');
 
 const app = express();
 
@@ -101,6 +104,9 @@ app.use('/api/users', userRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/blog', blogRoutes);
 app.use('/api/newsletter', newsletterRoutes);
+app.use('/api/brands', brandRoutes);
+app.use('/api/categories', categoryRoutes);
+app.use('/api/products', productRoutes);
 
 // 404 handler
 app.use('*', (req, res) => {
