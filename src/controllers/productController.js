@@ -304,16 +304,18 @@ class ProductController {
     }
   }
 
-  // Get best sellers (Public)
+  // Get best sellers (Public) - Real-time based on actual sales
   async getBestSellers(req, res, next) {
     try {
-      const limit = parseInt(req.query.limit) || 10;
+      const limit = parseInt(req.query.limit) || 5;
 
-      const products = await Product.find({ isBestSeller: true, isActive: true })
+      // Get products sorted by actual sold count (real-time from orders)
+      const products = await Product.find({ isActive: true, inStock: true })
         .populate('brandId', 'name slug logo')
         .populate('categoryId', 'name slug')
-        .sort({ sold: -1 })
-        .limit(limit);
+        .sort({ sold: -1 }) // Sort by actual sales count
+        .limit(limit)
+        .select('name slug sku price discountPrice images thumbnail shortDescription sold averageRating totalReviews inStock stock brandId categoryId');
 
       res.status(200).json({
         success: true,

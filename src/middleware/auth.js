@@ -45,7 +45,25 @@ const authorize = (...roles) => {
   };
 };
 
+// Optional auth - doesn't fail if no token, just sets req.user if available
+const optionalAuth = async (req, res, next) => {
+  try {
+    const token = req.header('Authorization')?.replace('Bearer ', '');
+
+    if (token) {
+      const decoded = jwt.verify(token, config.jwt.secret);
+      req.user = decoded;
+    }
+    
+    next();
+  } catch (error) {
+    // Invalid token, but don't fail - just continue without user
+    next();
+  }
+};
+
 module.exports = {
   auth,
   authorize,
+  optionalAuth,
 };

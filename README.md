@@ -6,6 +6,13 @@ A production-ready, scalable Node.js backend application built with Express.js, 
 
 - **Authentication & Authorization**: JWT-based auth with refresh tokens
 - **User Management**: Complete CRUD operations for users
+- **Admin Management**: Admin user creation and management
+- **Blog System**: Complete blog management with categories
+- **Newsletter**: Email subscription and management
+- **Brand Management**: Product brand CRUD operations
+- **Category Management**: Hierarchical category system
+- **Product Management**: Complete product catalog with variants
+- **Order Management**: Full order processing with COD payment
 - **Security**: Helmet, CORS, rate limiting, input validation
 - **Database**: MongoDB with Mongoose ODM
 - **Caching**: Redis integration
@@ -14,7 +21,7 @@ A production-ready, scalable Node.js backend application built with Express.js, 
 - **Docker**: Complete containerization setup
 - **API Documentation**: Comprehensive API endpoints
 - **Error Handling**: Centralized error handling
-- **Validation**: Input validation with express-validator
+- **Validation**: Input validation with express-validator and Joi
 - **Email Service**: Nodemailer integration
 - **File Upload**: Multer for file handling
 
@@ -162,6 +169,24 @@ RATE_LIMIT_MAX_REQUESTS=100
 
 ## 📚 API Documentation
 
+Complete API documentation is available in the `/docs` folder:
+- **Authentication API**: `docs/ADMIN_API.md`
+- **Blog API**: `docs/BLOG_API.md`
+- **Brand API**: `docs/BRAND_API.md`
+- **Category API**: `docs/CATEGORY_API.md`
+- **Product API**: `docs/PRODUCT_API.md`
+- **Newsletter API**: `docs/NEWSLETTER_API.md`
+- **Order API**: `docs/ORDER_API.md` ⭐ NEW
+
+### Quick Start Guides
+- **Admin Setup**: `ADMIN_SETUP.md`
+- **Blog Setup**: `BLOG_SETUP.md`
+- **Brand Setup**: `BRAND_IMPLEMENTATION_COMPLETE.md`
+- **Category Setup**: `CATEGORY_IMPLEMENTATION_COMPLETE.md`
+- **Product Setup**: `PRODUCT_IMPLEMENTATION_COMPLETE.md`
+- **Newsletter Setup**: `NEWSLETTER_SETUP.md`
+- **Order Setup**: `ORDER_SETUP.md` ⭐ NEW
+
 ### Authentication Endpoints
 
 #### Register User
@@ -253,6 +278,61 @@ Content-Type: application/json
 }
 ```
 
+### Order Management Endpoints ⭐ NEW
+
+#### Place Order (COD)
+```http
+POST /api/orders
+Authorization: Bearer <access-token>
+Content-Type: application/json
+
+{
+  "orderItems": [
+    {
+      "product": "507f1f77bcf86cd799439011",
+      "quantity": 2
+    }
+  ],
+  "shippingAddress": {
+    "fullName": "Ali Ahmed",
+    "phone": "03001234567",
+    "address": "House 123, Street 5",
+    "city": "Karachi"
+  },
+  "paymentMethod": "COD",
+  "customerNotes": "Please call before delivery"
+}
+```
+
+#### Get My Orders
+```http
+GET /api/orders/my-orders?page=1&limit=10
+Authorization: Bearer <access-token>
+```
+
+#### Get Order by ID
+```http
+GET /api/orders/:id
+Authorization: Bearer <access-token>
+```
+
+#### Cancel Order
+```http
+PUT /api/orders/:id/cancel
+Authorization: Bearer <access-token>
+```
+
+**Features:**
+- ✅ Cash on Delivery (COD) payment
+- ✅ Automatic stock management
+- ✅ Order history with pagination
+- ✅ Order cancellation
+- ✅ FREE shipping for orders ≥ PKR 3,000
+- ✅ Auto-generated order numbers
+- ✅ Real-time stock validation
+
+See `docs/ORDER_API.md` for complete documentation.
+
 ## 🧪 Testing
 
 ### Run Tests
@@ -337,10 +417,25 @@ For support and questions, please open an issue in the repository.
 
 ## 🔄 Changelog
 
+### v2.0.0 (Latest)
+- ⭐ **Order Management System**
+  - Place orders with COD payment
+  - Order history and tracking
+  - Order cancellation
+  - Automatic stock management
+  - Shipping cost calculation
+- **Complete E-commerce Features**
+  - Product catalog
+  - Brand management
+  - Category management
+  - Newsletter subscription
+  - Blog system
+
 ### v1.0.0
 - Initial release
 - Authentication system
 - User management
+- Admin management
 - Docker support
 - Testing framework
 - API documentation
