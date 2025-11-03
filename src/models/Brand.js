@@ -109,8 +109,7 @@ BrandSchema.pre('save', function(next) {
 });
 
 // Index for better query performance
-BrandSchema.index({ name: 1 });
-BrandSchema.index({ slug: 1 });
+// Note: name and slug indexes are automatically created by unique: true
 BrandSchema.index({ isActive: 1 });
 
 module.exports = mongoose.model('Brand', BrandSchema);

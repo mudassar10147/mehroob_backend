@@ -200,8 +200,8 @@ OrderSchema.virtual('totalItems').get(function() {
 });
 
 // Indexes for better query performance
+// Note: orderNumber index is automatically created by unique: true
 OrderSchema.index({ user: 1, createdAt: -1 });
-OrderSchema.index({ orderNumber: 1 });
 OrderSchema.index({ orderStatus: 1 });
 OrderSchema.index({ paymentStatus: 1 });
 OrderSchema.index({ createdAt: -1 });

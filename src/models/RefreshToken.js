@@ -41,8 +41,8 @@ const refreshTokenSchema = new mongoose.Schema({
 });
 
 // Index for better query performance
+// Note: token index is automatically created by unique: true
 refreshTokenSchema.index({ userId: 1 });
-refreshTokenSchema.index({ token: 1 });
 refreshTokenSchema.index({ isRevoked: 1 });
 
 // Static method to create refresh token

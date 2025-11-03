@@ -3,7 +3,9 @@ require('dotenv').config();
 const config = {
   // Server Configuration
   port: process.env.PORT || 4000,
-  host: process.env.HOST || (process.env.NODE_ENV === 'production' ? '0.0.0.0' : 'localhost'),
+  // For Render: bind to 0.0.0.0 when PORT is provided by environment (Render)
+  // Otherwise use localhost for local development
+  host: process.env.HOST || (process.env.PORT ? '0.0.0.0' : 'localhost'),
   nodeEnv: process.env.NODE_ENV || 'development',
 
   // Database Configuration

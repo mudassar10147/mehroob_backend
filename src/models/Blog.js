@@ -124,7 +124,7 @@ const blogSchema = new mongoose.Schema({
 });
 
 // Indexes for better query performance
-blogSchema.index({ slug: 1 });
+// Note: slug index is automatically created by unique: true
 blogSchema.index({ status: 1 });
 blogSchema.index({ category: 1 });
 blogSchema.index({ author: 1 });

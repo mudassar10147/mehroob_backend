@@ -278,9 +278,8 @@ ProductSchema.statics.updateBestSellers = async function() {
 };
 
 // Indexes for better query performance
+// Note: slug and sku indexes are automatically created by unique: true
 ProductSchema.index({ name: 1 });
-ProductSchema.index({ slug: 1 });
-ProductSchema.index({ sku: 1 });
 ProductSchema.index({ brandId: 1 });
 ProductSchema.index({ categoryId: 1 }); // Primary category
 ProductSchema.index({ categoryIds: 1 }); // Multiple categories array

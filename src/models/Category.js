@@ -83,8 +83,7 @@ CategorySchema.pre('save', function(next) {
 });
 
 // Index for better query performance
-CategorySchema.index({ name: 1 });
-CategorySchema.index({ slug: 1 });
+// Note: name and slug indexes are automatically created by unique: true
 CategorySchema.index({ parentCategory: 1 });
 CategorySchema.index({ isActive: 1 });
 

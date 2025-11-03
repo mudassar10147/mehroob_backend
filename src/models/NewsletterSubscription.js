@@ -151,7 +151,7 @@ const newsletterSubscriptionSchema = new mongoose.Schema({
 });
 
 // Indexes for better query performance
-newsletterSubscriptionSchema.index({ email: 1 });
+// Note: email and unsubscribeToken indexes are automatically created by unique: true
 newsletterSubscriptionSchema.index({ status: 1 });
 newsletterSubscriptionSchema.index({ isVerified: 1 });
 newsletterSubscriptionSchema.index({ isActive: 1 });
@@ -159,7 +159,6 @@ newsletterSubscriptionSchema.index({ subscribedAt: -1 });
 newsletterSubscriptionSchema.index({ 'preferences.frequency': 1 });
 newsletterSubscriptionSchema.index({ 'preferences.categories': 1 });
 newsletterSubscriptionSchema.index({ verificationToken: 1 });
-newsletterSubscriptionSchema.index({ unsubscribeToken: 1 });
 
 // Virtual for full name
 newsletterSubscriptionSchema.virtual('fullName').get(function() {
