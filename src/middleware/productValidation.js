@@ -23,11 +23,30 @@ const validateProductCreation = [
     .isMongoId()
     .withMessage('Brand ID must be a valid MongoDB ObjectId'),
 
+  // Accept either single categoryId or multiple categoryIds
   body('categoryId')
-    .notEmpty()
-    .withMessage('Category is required')
+    .optional()
     .isMongoId()
     .withMessage('Category ID must be a valid MongoDB ObjectId'),
+    
+  body('categoryIds')
+    .optional()
+    .isArray({ min: 1 })
+    .withMessage('Category IDs must be a non-empty array'),
+    
+  body('categoryIds.*')
+    .optional()
+    .isMongoId()
+    .withMessage('Each category ID must be a valid MongoDB ObjectId'),
+    
+  // Ensure at least one category field is provided
+  body()
+    .custom((value) => {
+      if (!value.categoryId && (!value.categoryIds || value.categoryIds.length === 0)) {
+        throw new Error('Either categoryId or categoryIds (with at least one category) is required');
+      }
+      return true;
+    }),
 
   body('price')
     .notEmpty()
@@ -204,6 +223,16 @@ const validateProductUpdate = [
     .optional()
     .isMongoId()
     .withMessage('Category ID must be a valid MongoDB ObjectId'),
+    
+  body('categoryIds')
+    .optional()
+    .isArray({ min: 1 })
+    .withMessage('Category IDs must be a non-empty array'),
+    
+  body('categoryIds.*')
+    .optional()
+    .isMongoId()
+    .withMessage('Each category ID must be a valid MongoDB ObjectId'),
 
   body('price')
     .optional()
@@ -297,6 +326,16 @@ const validateProductQuery = [
     .optional()
     .isMongoId()
     .withMessage('Category ID must be a valid MongoDB ObjectId'),
+    
+  query('categoryIds')
+    .optional()
+    .custom((value) => {
+      if (Array.isArray(value)) {
+        return value.every(id => /^[0-9a-fA-F]{24}$/.test(id));
+      }
+      return true;
+    })
+    .withMessage('Category IDs must be an array of valid MongoDB ObjectIds'),
 
   query('minPrice')
     .optional()

@@ -28,6 +28,7 @@ const ProductSchema = new mongoose.Schema({
     ref: 'Brand',
     required: [true, 'Brand is required'],
   },
+  // Primary category (for backward compatibility and main display)
   category: {
     type: String,
     trim: true,
@@ -37,6 +38,16 @@ const ProductSchema = new mongoose.Schema({
     ref: 'Category',
     required: [true, 'Category is required'],
   },
+  
+  // Multiple categories support (array)
+  categories: [{
+    type: String,
+    trim: true,
+  }],
+  categoryIds: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Category',
+  }],
   type: {
     type: String,
     trim: true,
@@ -271,7 +282,8 @@ ProductSchema.index({ name: 1 });
 ProductSchema.index({ slug: 1 });
 ProductSchema.index({ sku: 1 });
 ProductSchema.index({ brandId: 1 });
-ProductSchema.index({ categoryId: 1 });
+ProductSchema.index({ categoryId: 1 }); // Primary category
+ProductSchema.index({ categoryIds: 1 }); // Multiple categories array
 ProductSchema.index({ price: 1 });
 ProductSchema.index({ averageRating: -1 });
 ProductSchema.index({ sold: -1 });

@@ -12,6 +12,7 @@ class ProductController {
         sku,
         brandId,
         categoryId,
+        categoryIds,
         type,
         images,
         thumbnail,
@@ -54,14 +55,32 @@ class ProductController {
         });
       }
 
-      // Verify category exists
-      const category = await Category.findById(categoryId);
-      if (!category) {
+      // Handle category IDs (support both single and multiple)
+      let primaryCategoryId = categoryId;
+      let allCategoryIds = categoryIds || [];
+      
+      // If using legacy single categoryId, add it to the array
+      if (categoryId && (!categoryIds || categoryIds.length === 0)) {
+        allCategoryIds = [categoryId];
+      }
+      
+      // If using multiple categoryIds, set primary category
+      if (categoryIds && categoryIds.length > 0) {
+        primaryCategoryId = categoryIds[0]; // First category is primary
+      }
+
+      // Verify all categories exist
+      const categories = await Category.find({ _id: { $in: allCategoryIds } });
+      if (categories.length !== allCategoryIds.length) {
         return res.status(404).json({
           success: false,
-          message: 'Category not found',
+          message: 'One or more categories not found',
         });
       }
+
+      // Get primary category for backward compatibility
+      const primaryCategory = categories[0];
+      const categoryNames = categories.map(c => c.name);
 
       // Create product with auto-populated brand and category names
       const product = await Product.create({
@@ -69,8 +88,10 @@ class ProductController {
         sku,
         brand: brand.name,
         brandId,
-        category: category.name,
-        categoryId,
+        category: primaryCategory.name,
+        categoryId: primaryCategoryId,
+        categories: categoryNames,
+        categoryIds: allCategoryIds,
         type,
         images,
         thumbnail,
@@ -122,6 +143,7 @@ class ProductController {
         search,
         brandId,
         categoryId,
+        categoryIds,
         minPrice,
         maxPrice,
         skinType,
@@ -149,7 +171,18 @@ class ProductController {
 
       // Add filters
       if (brandId) query.brandId = brandId;
-      if (categoryId) query.categoryId = categoryId;
+      
+      // Handle category filters (supports both single and multiple categories)
+      if (categoryIds) {
+        // Filter by multiple categories (match ANY of the provided categories)
+        query.categoryIds = { $in: Array.isArray(categoryIds) ? categoryIds : [categoryIds] };
+      } else if (categoryId) {
+        // Legacy: filter by single category
+        query.$or = [
+          { categoryId: categoryId },
+          { categoryIds: categoryId }
+        ];
+      }
       if (skinType) query.skinType = { $in: [skinType] };
       if (isActive !== undefined) query.isActive = isActive === 'true';
       if (isFeatured !== undefined) query.isFeatured = isFeatured === 'true';
@@ -172,6 +205,7 @@ class ProductController {
       const products = await Product.find(query)
         .populate('brandId', 'name slug logo')
         .populate('categoryId', 'name slug')
+        .populate('categoryIds', 'name slug parentCategory')
         .populate('createdBy', 'name email')
         .sort(sortOptions)
         .skip(skip)
@@ -206,6 +240,7 @@ class ProductController {
       const product = await Product.findById(id)
         .populate('brandId', 'name slug logo website')
         .populate('categoryId', 'name slug parentCategory')
+        .populate('categoryIds', 'name slug parentCategory')
         .populate('createdBy', 'name email');
 
       if (!product) {
@@ -235,6 +270,7 @@ class ProductController {
       const product = await Product.findOne({ slug })
         .populate('brandId', 'name slug logo website')
         .populate('categoryId', 'name slug parentCategory')
+        .populate('categoryIds', 'name slug parentCategory')
         .populate('createdBy', 'name email');
 
       if (!product) {
@@ -264,6 +300,7 @@ class ProductController {
       const products = await Product.find({ isFeatured: true, isActive: true, inStock: true })
         .populate('brandId', 'name slug logo')
         .populate('categoryId', 'name slug')
+        .populate('categoryIds', 'name slug')
         .sort({ createdAt: -1 })
         .limit(limit);
 
@@ -288,6 +325,7 @@ class ProductController {
       const products = await Product.find({ isNewArrival: true, isActive: true })
         .populate('brandId', 'name slug logo')
         .populate('categoryId', 'name slug')
+        .populate('categoryIds', 'name slug')
         .sort({ createdAt: -1 })
         .limit(limit);
 
@@ -313,9 +351,10 @@ class ProductController {
       const products = await Product.find({ isActive: true, inStock: true })
         .populate('brandId', 'name slug logo')
         .populate('categoryId', 'name slug')
+        .populate('categoryIds', 'name slug')
         .sort({ sold: -1 }) // Sort by actual sales count
         .limit(limit)
-        .select('name slug sku price discountPrice images thumbnail shortDescription sold averageRating totalReviews inStock stock brandId categoryId');
+        .select('name slug sku price discountPrice images thumbnail shortDescription sold averageRating totalReviews inStock stock brandId categoryId categoryIds');
 
       res.status(200).json({
         success: true,
@@ -348,6 +387,7 @@ class ProductController {
 
       const products = await Product.find({ brandId, isActive: true })
         .populate('categoryId', 'name slug')
+        .populate('categoryIds', 'name slug')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit);
@@ -393,13 +433,28 @@ class ProductController {
         });
       }
 
-      const products = await Product.find({ categoryId, isActive: true })
+      // Find products that have this category (either primary or in the array)
+      const products = await Product.find({ 
+        isActive: true,
+        $or: [
+          { categoryId: categoryId },
+          { categoryIds: categoryId }
+        ]
+      })
         .populate('brandId', 'name slug logo')
+        .populate('categoryId', 'name slug')
+        .populate('categoryIds', 'name slug')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit);
 
-      const total = await Product.countDocuments({ categoryId, isActive: true });
+      const total = await Product.countDocuments({ 
+        isActive: true,
+        $or: [
+          { categoryId: categoryId },
+          { categoryIds: categoryId }
+        ]
+      });
 
       res.status(200).json({
         success: true,
@@ -462,16 +517,31 @@ class ProductController {
         updateData.brand = brand.name;
       }
 
-      // If categoryId is being changed, verify it exists and update category name
-      if (updateData.categoryId && updateData.categoryId !== product.categoryId.toString()) {
-        const category = await Category.findById(updateData.categoryId);
-        if (!category) {
+      // Handle category updates (supports both single and multiple)
+      if (updateData.categoryIds || updateData.categoryId) {
+        let allCategoryIds = updateData.categoryIds || [];
+        
+        // If using legacy single categoryId, handle accordingly
+        if (updateData.categoryId) {
+          if (allCategoryIds.length === 0) {
+            allCategoryIds = [updateData.categoryId];
+          }
+        }
+        
+        // Verify all categories exist
+        const categories = await Category.find({ _id: { $in: allCategoryIds } });
+        if (categories.length !== allCategoryIds.length) {
           return res.status(404).json({
             success: false,
-            message: 'Category not found',
+            message: 'One or more categories not found',
           });
         }
-        updateData.category = category.name;
+        
+        // Update category data
+        updateData.categoryId = allCategoryIds[0]; // Primary category
+        updateData.category = categories[0].name;
+        updateData.categories = categories.map(c => c.name);
+        updateData.categoryIds = allCategoryIds;
       }
 
       // Update product
@@ -482,6 +552,7 @@ class ProductController {
       )
         .populate('brandId', 'name slug logo')
         .populate('categoryId', 'name slug')
+        .populate('categoryIds', 'name slug')
         .populate('createdBy', 'name email');
 
       logger.info(`Product updated: ${updatedProduct.name} (${updatedProduct.sku}) by ${req.user.email}`);
